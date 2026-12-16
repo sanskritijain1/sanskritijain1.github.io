@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InspectAI · Sanskriti Jain</title>
+<meta name="description" content="Visual defect inspection for sheet metal: EfficientAD, FastAPI, PostgreSQL, MLflow, Docker.">
+<link rel="stylesheet" href="style.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<header class="top">
+<a class="mark" href="index.html" aria-label="Sanskriti Jain, home">Sanskriti Jain</a>
+<nav>
+<a href="index.html#work">Work</a><a href="index.html#about">About</a><a href="index.html#contact">Contact</a>
+<button id="theme" aria-label="Toggle dark mode" title="Toggle dark mode"><span></span></button>
+</nav>
+</header>
+<main class="proj">
+<p class="crumb"><a href="index.html#work">← All work</a></p>
+<p class="eyebrow">Project 02</p>
+<h1 class="ph">InspectAI</h1>
+<p class="lead">Visual defect inspection built as a system, not a notebook: upload, score, heatmap, decision, history and monitoring.</p>
+<dl class="facts row"><div><dt>Type</dt><dd>Project</dd></div><div><dt>Stack</dt><dd>PyTorch, Anomalib, FastAPI, PostgreSQL, React, MLflow, Docker, Prometheus, Grafana</dd></div><div><dt>Data</dt><dd>MVTec AD 2, Sheet Metal</dd></div><div><dt>Code</dt><dd><a href="https://github.com/sanskritijain1/inspect-ai" rel="noopener">GitHub</a></dd></div></dl>
+
+<section><h2>The problem</h2>
+<p>An anomaly model in a notebook is not an inspection tool. Someone has to upload an image, get a clear pass or fail, see where the defect is, and trust that the deployed model is the one that was tested.</p></section>
+
+<section><h2>Architecture</h2>
+<div class="flow" role="img" aria-label="Architecture: React dashboard calls FastAPI. FastAPI uses the EfficientAD predictor, PostgreSQL, and the MLflow registry. FastAPI exposes metrics to Prometheus, shown in Grafana.">
+<span>React dashboard</span><i>→</i><span class="hl">FastAPI</span><i>→</i><span>EfficientAD predictor</span>
+<span class="sub">FastAPI also talks to: PostgreSQL (inspection history and anomaly maps) · MLflow registry (model version and threshold) · Prometheus → Grafana (metrics)</span>
+</div>
+<p>The API loads one model instance at startup and asks the MLflow registry which version has the <code>production</code> alias and which threshold to use. If MLflow is down, it falls back to a fixed value, so a registry problem does not take the API down. Everything runs through Docker Compose.</p></section>
+
+<section><h2>Model choice</h2>
+<p>Four approaches on MVTec AD 2, Sheet Metal (137 training, 19 validation and 114 public test images):</p>
+<table class="grid">
+<tr><th>Model</th><th>Image AUROC</th><th>Outcome</th></tr>
+<tr><td>Convolutional autoencoder</td><td>0.503</td><td>Rejected</td></tr>
+<tr><td>ResNet18 patch-memory baseline</td><td>0.697</td><td>Rejected</td></tr>
+<tr><td>PatchCore</td><td>0.596</td><td>Rejected</td></tr>
+<tr><td><b>EfficientAD-S</b></td><td><b>0.850</b></td><td><b>Selected</b></td></tr>
+</table>
+<p>EfficientAD was trained for about 1,000 steps, not the full planned run, because the training machine ran hot. That checkpoint already beat the other three. All runs are logged in MLflow.</p></section>
+
+<section><h2>Threshold, and what it costs</h2>
+<p>The pass/fail threshold (0.3899) is the 99th percentile of anomaly scores on a validation split that contains only normal images. No test labels were used to pick it, so the test results are not inflated.</p>
+<table class="grid">
+<tr><th>Precision</th><th>Recall</th><th>F1</th><th>Accuracy</th></tr>
+<tr><td>1.00</td><td>0.44</td><td>0.615</td><td>0.561</td></tr>
+</table>
+<p>Confusion matrix: TP 40, FP 0, TN 24, FN 50. In plain words: everything it flagged was a real defect, and it missed a bit more than half of the defects. Some defect types scored exactly 0, so a different threshold would not have fixed the misses; a more sensitive model would be needed. That is the measured trade-off at this threshold: no false alarms, recall 0.44.</p></section>
+
+<section><h2>What the system does</h2>
+<ul>
+<li>FastAPI service: runs inference and stores every inspection.</li>
+<li>PostgreSQL history with anomaly maps, schema managed with Alembic.</li>
+<li>React and TypeScript dashboard for uploads and review.</li>
+<li>Prometheus and Grafana: request rate, p95 latency, error rate, inference time, score distribution, pass/fail counts.</li>
+<li>pytest tests run by GitHub Actions on every push.</li>
+</ul>
+</section>
+
+<section><h2>My part</h2>
+<p>I built InspectAI on my own, from the first notebook to the monitoring dashboard. That includes the dataset exploration and the four model experiments, the threshold calibration, the FastAPI backend with PostgreSQL and Alembic migrations, the MLflow tracking and model registry, the React dashboard, the Docker Compose setup with Prometheus and Grafana, and the tests with GitHub Actions. EfficientAD and PatchCore come from the Anomalib library. Repository: <a href="https://github.com/sanskritijain1/inspect-ai" rel="noopener">github.com/sanskritijain1/inspect-ai</a>.</p></section>
+
+<section><h2>Limits and roadmap</h2>
+<p>One dataset category (sheet metal), one model in production, recall capped at 0.44. The README lists the roadmap.</p></section>
+
+<nav class="pn"><a href="lifelog.html">← Lifelog Memory QA</a><a href="robojec.html">RoboJEC →</a></nav>
+</main>
+
+<footer>
+<span>© 2026 Sanskriti Jain · Bielefeld</span>
+<span><a href="privacy.html">Privacy</a> · <a href="https://github.com/sanskritijain1" rel="noopener">GitHub</a> · <a href="https://www.linkedin.com/in/sanskriti-jain1" rel="noopener">LinkedIn</a></span>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>

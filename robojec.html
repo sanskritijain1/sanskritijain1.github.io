@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoboJEC · Sanskriti Jain</title>
+<meta name="description" content="Voice-based personality interview system with faster-whisper and the Claude API, published at IEEE ICCCMLA 2025.">
+<link rel="stylesheet" href="style.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<header class="top">
+<a class="mark" href="index.html" aria-label="Sanskriti Jain, home">Sanskriti Jain</a>
+<nav>
+<a href="index.html#work">Work</a><a href="index.html#about">About</a><a href="index.html#contact">Contact</a>
+<button id="theme" aria-label="Toggle dark mode" title="Toggle dark mode"><span></span></button>
+</nav>
+</header>
+<main class="proj">
+<p class="crumb"><a href="index.html#work">← All work</a></p>
+<p class="eyebrow">Project 03</p>
+<h1 class="ph">RoboJEC</h1>
+<p class="lead">A voice interview system that adapts its questions and keeps the pause between them short.</p>
+<dl class="facts row"><div><dt>Type</dt><dd>Undergraduate research, with co-authors</dd></div><div><dt>Stack</dt><dd>Python, faster-whisper, Claude API, SpeechRecognition, spaCy, pyttsx3</dd></div><div><dt>Venue</dt><dd>IEEE ICCCMLA 2025</dd></div><div><dt>Code</dt><dd><a href="https://github.com/sanskritijain1/RoboJEC" rel="noopener">GitHub</a></dd></div></dl>
+
+<section><h2>The problem</h2>
+<p>An interview with a machine feels bad when it asks the same fixed questions and waits a long time between them. RoboJEC is a voice-based personality interview system that adapts its questions to the person and keeps the pause short.</p></section>
+
+<section><h2>How it works</h2>
+<ol class="steps">
+<li><b>Wake and introduce.</b> It listens for a few seconds, then collects name, profession and experience. A consent notice is read before any audio is recorded.</li>
+<li><b>Three phases.</b> Six professional questions, a short hobby discovery, then three hobby questions.</li>
+<li><b>Adaptive questions.</b> From question two on, Claude sees the conversation so far and decides whether to use a candidate question or write a better one. If someone does not understand, it rephrases. If asked, it repeats exactly.</li>
+<li><b>Engagement.</b> Audio features (volume, zero-crossing rate, silence ratio) give a 0 to 100 engagement score, which picks easy, medium or hard questions.</li>
+<li><b>Speech in, speech out.</b> faster-whisper for answers, pyttsx3 for speaking. Responses are saved to CSV and JSON, with timing data per session.</li>
+</ol></section>
+
+<section><h2>Publication</h2>
+<p>The system is part of research published as <em>Intelligent Conversational Brain RoboJEC: A Personality Conversation System</em>, IEEE ICCCMLA 2025, with D. Dixit and A. Mishra (undergraduate research at Jabalpur Engineering College). <a href="https://ieeexplore.ieee.org/document/11580747" rel="noopener">Read it on IEEE Xplore</a>.</p></section>
+
+<section><h2>Limits</h2>
+<p>Needs a microphone, Python 3.11 and an Anthropic API key. The tool runs on CPU with the base Whisper model. Engagement scores come from simple audio features, not a trained model.</p></section>
+
+<nav class="pn"><a href="inspectai.html">← InspectAI</a><a href="lifelog.html">Lifelog Memory QA →</a></nav>
+</main>
+
+<footer>
+<span>© 2026 Sanskriti Jain · Bielefeld</span>
+<span><a href="privacy.html">Privacy</a> · <a href="https://github.com/sanskritijain1" rel="noopener">GitHub</a> · <a href="https://www.linkedin.com/in/sanskriti-jain1" rel="noopener">LinkedIn</a></span>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>
