@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lifelog Memory QA · Sanskriti Jain</title>
+<meta name="description" content="Retrieval-augmented question answering over first-person video with LaViLa, FAISS and Llama.">
+<link rel="stylesheet" href="style.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<header class="top">
+<a class="mark" href="index.html" aria-label="Sanskriti Jain, home">Sanskriti Jain</a>
+<nav>
+<a href="index.html#work">Work</a><a href="index.html#about">About</a><a href="index.html#contact">Contact</a>
+<button id="theme" aria-label="Toggle dark mode" title="Toggle dark mode"><span></span></button>
+</nav>
+</header>
+<main class="proj">
+<p class="crumb"><a href="index.html#work">← All work</a></p>
+<p class="eyebrow">Project 01</p>
+<h1 class="ph">Lifelog Memory QA</h1>
+<p class="lead">Ask a question about hours of first-person video and get the moments that answer it, with the retrieved frames as supporting evidence.</p>
+<dl class="facts row"><div><dt>Type</dt><dd>Project</dd></div><div><dt>Stack</dt><dd>Python, PyTorch, LaViLa, FAISS, BLIP-2, Llama via Ollama, Streamlit</dd></div><div><dt>Data</dt><dd>EPIC-KITCHENS subset</dd></div><div><dt>Code</dt><dd><a href="https://github.com/sanskritijain1/lifelog-memory-qa" rel="noopener">GitHub</a></dd></div></dl>
+
+<section><h2>The problem</h2>
+<p>Hours of first-person video are hard to search. You remember <em>that</em> you opened the fridge, not when. Captions alone miss visual details, and a chatbot without evidence can make up an answer.</p></section>
+
+<section><h2>How it works</h2>
+<ol class="steps">
+<li><b>Embed.</b> Video frames are encoded with LaViLa and stored in a FAISS index.</li>
+<li><b>Retrieve.</b> A question is encoded with the LaViLa text encoder and compared with the frame embeddings. The best frames are mapped back to the events they belong to, and events are ranked by their strongest frame.</li>
+<li><b>Add time.</b> For questions like "what happened before opening the fridge?", the matched event is an anchor. Neighbouring events from the same session are collected in timestamp order.</li>
+<li><b>Generate.</b> The retrieved events, timestamps and BLIP-2 captions go to Llama (running locally through Ollama) as context, and Llama writes the answer.</li>
+</ol>
+<p>Retrieval first, generation second, using the retrieved context: this is a retrieval-augmented generation (RAG) pipeline. Retrieval runs on the video frames. Captions are only supporting context.</p></section>
+
+<section><h2>What it looks like</h2>
+<figure><img src="images/fridge_retrieval_2.png" alt="The Streamlit app answering the question When did someone open a fridge. Three retrieved frames from session P01_09, each labelled Evidence 1 to 3, with its time range, visual retrieval score and auto-caption."><figcaption>The fridge question. Three retrieved frames from session P01_09, each with its time range, visual retrieval score (0.6829, 0.6450, 0.6212) and auto-caption.</figcaption></figure>
+<figure><img src="images/timeline_2.png" alt="A time-range question, What happened between minute 5 and 10 in P01_09. The last line of the answer sits above three retrieved frames, each with its time range and auto-caption."><figcaption>A time-range question instead of a single moment: the last line of the answer, then the three events it used, with their time ranges and captions.</figcaption></figure>
+</section>
+
+<section><h2>Data and results</h2>
+<table>
+<tr><th>Sessions</th><td>5 (EPIC-KITCHENS subset)</td></tr>
+<tr><th>Events</th><td>420</td></tr>
+<tr><th>Indexed frames</th><td>13,825</td></tr>
+</table>
+<p>I have not run a quantitative benchmark of the answers yet. What the project shows today is working retrieval: an answer comes back with the retrieved events, their frames, similarity scores and timestamps, so I can check it by eye.</p></section>
+
+<section><h2>My part</h2>
+<p>I built this project on my own. I wrote the whole pipeline: extracting frames, computing LaViLa embeddings, building the FAISS index, cutting sessions into events, the question handling and Llama prompting in <code>memory_qa.py</code>, and the Streamlit app. LaViLa, BLIP-2 and Llama are existing models that I use as they are. The pipeline around them is mine. Repository: <a href="https://github.com/sanskritijain1/lifelog-memory-qa" rel="noopener">github.com/sanskritijain1/lifelog-memory-qa</a>.</p></section>
+
+<section><h2>Limits</h2>
+<ul>
+<li>Experimental prototype, tested on a small subset (five sessions).</li>
+<li>Retrieval depends on how well LaViLa represents the queried action or object.</li>
+<li>Generated captions can be wrong.</li>
+<li>Counting questions can miss occurrences if the relevant frames are not retrieved.</li>
+<li>Reasoning only covers the events in the indexed sessions.</li>
+</ul>
+<p>Next steps I am considering: combining visual and caption retrieval, query expansion, reasoning across sessions, better event segmentation.</p></section>
+
+<nav class="pn"><a href="robojec.html">← RoboJEC</a><a href="inspectai.html">InspectAI →</a></nav>
+</main>
+
+<footer>
+<span>© 2026 Sanskriti Jain · Bielefeld</span>
+<span><a href="privacy.html">Privacy</a> · <a href="https://github.com/sanskritijain1" rel="noopener">GitHub</a> · <a href="https://www.linkedin.com/in/sanskriti-jain1" rel="noopener">LinkedIn</a></span>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>
